@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Restaurant Menu</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: url('https://raw.githubusercontent.com/animedaisuki/image-pub/refs/heads/master/bg.jpg') no-repeat center center/cover;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h2 {
+            color: #d32f2f;
+            text-align: center;
+        }
+
+        .cart-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ff6600;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .cart-container span {
+            margin-left: 10px;
+            font-size: 16px;
+        }
+
+        .menu-section {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 900px;
+            margin-bottom: 20px;
+        }
+
+        .menu-section h3 {
+            color: #ff6600;
+            text-align: left;
+            border-bottom: 2px solid #ff6600;
+            padding-bottom: 5px;
+        }
+
+        .menu-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .menu-item img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .menu-item-details {
+            padding: 10px;
+        }
+
+        .menu-item-details h4 {
+            margin: 10px 0 5px 0;
+            color: #333;
+        }
+
+        .menu-item-details p {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .price {
+            font-weight: bold;
+            color: #ff6600;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .quantity-control button {
+            background: #ff6600;
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .quantity {
+            margin: 0 10px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .submit-btn {
+            background: #ff6600;
+            color: #ffffff;
+            padding: 10px 20px;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .submit-btn:hover {
+            background: #e65c00;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Restaurant Menu</h2>
+    <h2>Table number:{{table_number}}</h2>
+    <form method="POST" action="{% url 'create_order' %}" id="orderForm">
+        {% csrf_token %}
+        <input type="hidden" name="table_number" value="{{ table_number }}">
+        <input type="hidden" name="restaurant_id" value="{{ restaurant_id }}">
+
+        {% for menu in menus %}
+        <div class="menu-section">
+        <h3>{{menu.category}}</h3>
+        <div class="menu-container">
+            {% if menu.items.all %}
+                {% for item in menu.items.all %}
+                <div class="menu-item">
+                    <img src="https://infs3202-d5223c19.uqcloud.net/tabletap/media/{{item.image}}" />
+                    <div class="menu-item-details">
+                        <h4>{{item.name}}</h4>
+                        
+                        <p>{{item.description}}</p>
+                        <span class="price">${{item.price}}</span>
+                        <div class="quantity-control">
+                            <button type="button" onclick="changeQuantity(this, -1)">➖</button>
+                            <span class="quantity">0</span>
+                            <button type="button" onclick="changeQuantity(this, 1)">➕</button>
+                            <input type="hidden" name="quantity_{{ item.id }}" value="0" class="quantity-input">
+                        </div>
+                    </div>
+                </div>
+
+                {% endfor %}
+            {% endif %}
+        </div>
+        </div>
+        {% endfor %}
+    
+    
+
+    <!-- Shopping Cart -->
+    <div class="cart-container" onclick="goToCart()">
+        🛒 Cart <span id="cart-count">0</span>
+    </div>
+
+    <!-- Pizza area -->
+    
+    <!-- Drink area -->
+    
+    <!-- Dessert area -->
+   
+    
+    <!-- Submit Order Button -->
+        <button type="submit" class="submit-btn" onclick="submitOrder()">Submit Order</button>
+    </form>
+    <script>
+            // Load initial cart from localStorage and populate quantities
+            let storedCart = JSON.parse(localStorage.getItem("cart")) || [];
+            storedCart.forEach(item => {
+                let menuItem = document.querySelector(`.menu-item[data-name="${item.name}"]`);
+                if (menuItem) {
+                    let quantityElement = menuItem.querySelector(".quantity");
+                    if (quantityElement) quantityElement.textContent = item.quantity;
+                }
+            });
+
+            function changeQuantity(button, delta) {
+                let item = button.closest(".menu-item");
+                let name = item.getAttribute("data-name");
+                let price = parseFloat(item.getAttribute("data-price"));
+                let quantityElement = button.parentElement.querySelector(".quantity");
+                let quantityInput = button.parentElement.querySelector(".quantity-input");
+                let quantity = parseInt(quantityElement.textContent) + delta;
+                if (quantity < 0) quantity = 0;
+                quantityElement.textContent = quantity;
+                quantityInput.value = quantity;
+                // Load cart from localStorage
+                let cart = JSON.parse(localStorage.getItem("cart")) || [];
+                // Find item in cart
+                let existingItem = cart.find(i => i.name === name);
+                if (existingItem) {
+                    existingItem.quantity = quantity;
+                    if (quantity === 0) {
+                        cart = cart.filter(i => i.name !== name);  // Remove item if quantity is 0
+                    }
+                } else if (quantity > 0) {
+                    cart.push({ name, price, quantity });
+                }
+                // Save cart back to localStorage
+                localStorage.setItem("cart", JSON.stringify(cart));
+                updateCartCount();
+            }
+
+            function updateCartCount() {
+                let cart = JSON.parse(localStorage.getItem("cart")) || [];
+                let count = cart.reduce((total, item) => total + item.quantity, 0);
+                document.getElementById("cart-count").textContent = count;
+            }
+
+            function submitOrder() {
+                let cart = JSON.parse(localStorage.getItem("cart")) || [];
+                if (cart.length === 0) {
+                    alert("Your cart is empty! Please add items before submitting.");
+                    return;
+                }
+                localStorage.setItem("cart", JSON.stringify(cart));  // Ensure latest cart data is saved
+                window.location.href = "order.html";  // Redirect to order page
+            }
+
+            function goToCart() {
+                window.location.href = "order.html";
+            }
+
+            // Update cart count on initial load
+            updateCartCount();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan QR Code</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            flex-direction: column;
+            background: #f8f8f8;
+        }
+        .qr-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        #qrcode {
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="qr-container">
+        <h2>Scan to Login</h2>
+        <div id="qrcode"></div>
+    </div>
+
+    <script>
+        // jump to login page
+        var loginUrl = "https://infs3202-d5223c19.uqcloud.net/tabletap/login/"; // using my login page URL, Once save it in the Django, 
+        //can use the uqzone like:https://yourzoneurl/table/Login page.html, so it becomes the real page.
+
+        // Generate QR code.
+        new QRCode(document.getElementById("qrcode"), {
+            text: loginUrl,
+            width: 150,
+            height: 150
+        });
+    </script>
+
+</body>
+</html>

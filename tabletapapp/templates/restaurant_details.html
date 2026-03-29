@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Restaurant Detail{% endblock %}
+
+{% block content %}
+<div class="vh-100 container mt-4">
+    {% if restaurant.location %}
+    
+    <h1>{{restaurant.name}}</h1>
+    <p>{{restaurant.location}}</p>
+    
+    {% endif %}
+    <!-- 这里是页面特定内容 -->
+     <div class="row">
+        {% for table in tables %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title"><a href="https://infs3202-d5223c19.uqcloud.net/tabletap/menu/{{restaurant.id}}/{{ table.id }}" >Table number:{{table.table_number}}</a></h5>
+                        <div id="qrcode-{{table.id}}"></div>
+                    </div>
+                </div>
+            </div>
+
+        {% endfor %}
+     </div>
+</div>
+
+
+
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        {% for table in tables %}
+        try {
+            var element = document.getElementById("qrcode-{{ table.id }}");
+            if(element) {
+                new QRCode(element, {
+                    text: "https://infs3202-d5223c19.uqcloud.net/tabletap/menu/{{restaurant.id}}/{{ table.id }}",
+                    width: 128,
+                    height: 128,
+                });
+                console.log("QR Code Generated: {{ table.id }}");
+            } else {
+                console.error("Can not find: qrcode-{{ table.id }}");
+            }
+        } catch(error) {
+            console.error("Error Generating QR Code: {{ table.id }}", error);
+        }
+        {% endfor %}
+    });
+</script>
+{% endblock %}
